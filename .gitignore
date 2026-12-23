@@ -1,0 +1,8 @@
+*.env
+*.pem
+*secret*
+*token*
+*.csv
+*.xlsx
+.DS_Store
+Thumbs.db

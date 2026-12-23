@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'self'; form-action 'self';">
+  <title>BBC — Babu Banega Crorepati | 20-Sawaal Hindi GK Quiz + Certificate</title>
+  <meta name="description" content="Play Babu Banega Crorepati (BBC) — 20 random Hindi GK questions from a 3,000+ verified database and earn an instant downloadable Certificate! Virtual quiz game.">
+  <meta property="og:title" content="BBC — Babu Banega Crorepati | Hindi GK Quiz Game">
+  <meta property="og:description" content="20 random GK sawaal • ₹7 Crore tak (virtual game) • Instant Certificate! Khelo aur apna score share karo.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/bbc_logo.png">
+  <meta name="theme-color" content="#070e2b">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-effects" aria-hidden="true">
+    <div class="oct-glow"></div>
+    <div class="oct-ring r1"></div>
+    <div class="oct-ring r2"></div>
+    <div class="oct-ring r3"></div>
+  </div>
+
+  <!-- Top Progress Line (BBC signature) -->
+  <div class="top-progress" id="topProgressWrap" hidden>
+    <div class="top-progress-fill" id="topProgressFill"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <img src="assets/bbc_logo.png" alt="BBC Logo" class="brand-logo" width="40" height="40">
+      <div>
+        <div class="brand-title">Babu Banega Crorepati</div>
+        <div class="brand-sub" id="dbStatusBadge">3,000+ Verified Questions</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" class="icon-btn" id="soundToggle" title="Sound On/Off" aria-label="Toggle sound">🔊</button>
+      <button type="button" class="icon-btn text-btn" id="verifyOpenBtn" title="Verify Certificate">Verify ID</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- SCREEN 1: HOME -->
+    <section id="screenHome" class="screen active">
+      <div class="hero-card">
+        <div class="hero-badge">★ INDIA'S SHARPEST HINDI GK QUIZ ★</div>
+        <div class="hero-logo-wrap">
+          <img src="assets/bbc_logo.png" alt="BBC — Babu Banega Crorepati" class="hero-logo" width="150" height="150">
+        </div>
+        <h1 class="hero-title gold-text">बाबू बनेगा करोड़पति</h1>
+        <p class="hero-sub">20 Random GK Sawaal &nbsp;•&nbsp; ₹7 करोड़ तक (Virtual Game) &nbsp;•&nbsp; Instant Auto-Certificate</p>
+
+        <div class="mode-grid" role="radiogroup" aria-label="Select game mode">
+          <button type="button" class="mode-btn selected" data-mode="CLASSIC" id="modeClassic">
+            <span class="mode-name">Classic Mode</span>
+            <span class="mode-desc">20 sec / sawaal • Best for reading</span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="RAPID" id="modeRapid">
+            <span class="mode-name">BBC Rapid Mode</span>
+            <span class="mode-desc">5 sec / sawaal • True pressure test</span>
+          </button>
+        </div>
+
+        <button type="button" class="gold-cta" id="startBtn">
+          <span>खेल शुरू करें (START GAME) →</span>
+        </button>
+
+        <div class="feature-pills">
+          <span>🎲 Har bar naye random sawaal</span>
+          <span>📚 10 Easy + 10 Hard</span>
+          <span>📜 Instant Certificate</span>
+        </div>
+
+        <p class="disclaimer-note">
+          ⚠️ यह मनोरंजन और ज्ञान के लिए एक 100% मौलिक वर्चुअल क्विज़ गेम है — इसमें कोई असली नकद इनाम नहीं है।
+        </p>
+
+        <div class="social-links">
+          <a href="https://www.youtube.com/@babubanegacrorepati" target="_blank" rel="noopener noreferrer">YouTube Shorts</a>
+          <a href="https://www.instagram.com/bbc_babu_banega_crorepati/" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a href="https://www.facebook.com/1540077665862187" target="_blank" rel="noopener noreferrer">Facebook</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: QUIZ GAME -->
+    <section id="screenGame" class="screen">
+      <div class="game-hud">
+        <div class="hud-left">
+          <span class="hud-pill" id="qCounter">सवाल 1 / 20</span>
+          <span class="hud-pill diff-easy" id="qDiff">EASY</span>
+          <span class="hud-pill cat-pill" id="qCategory">भारत भूगोल</span>
+        </div>
+        <div class="hud-right">
+          <span class="hud-pill prize-pill" id="qPrize">₹1,000</span>
+          <button type="button" class="hud-pill ladder-toggle" id="ladderBtn">Ladder</button>
+        </div>
+      </div>
+
+      <div class="timer-row">
+        <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+        <div class="timer-num" id="timerNum">20s</div>
+      </div>
+
+      <div class="question-box">
+        <h2 id="qText">प्रश्न लोड हो रहा है...</h2>
+      </div>
+
+      <div class="options-grid" id="optionsGrid">
+        <button type="button" class="hex-opt" data-opt="A"><span class="opt-key">A</span><span class="opt-val" id="optA"></span></button>
+        <button type="button" class="hex-opt" data-opt="B"><span class="opt-key">B</span><span class="opt-val" id="optB"></span></button>
+        <button type="button" class="hex-opt" data-opt="C"><span class="opt-key">C</span><span class="opt-val" id="optC"></span></button>
+        <button type="button" class="hex-opt" data-opt="D"><span class="opt-key">D</span><span class="opt-val" id="optD"></span></button>
+      </div>
+
+      <div class="feedback-card" id="feedbackCard" hidden>
+        <div class="feedback-title" id="feedbackTitle"></div>
+        <p class="feedback-explain" id="feedbackExplain"></p>
+        <button type="button" class="gold-cta small-cta" id="nextBtn">अगला सवाल →</button>
+      </div>
+
+      <div class="ladder-drawer" id="ladderDrawer" hidden>
+        <div class="ladder-head">
+          <span>Virtual Prize Ladder (20 Sawaal)</span>
+          <button type="button" class="icon-btn" id="ladderClose">✕</button>
+        </div>
+        <div class="ladder-list" id="ladderList"></div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: END / CERTIFICATE FORM -->
+    <section id="screenResult" class="screen">
+      <div class="result-card">
+        <div class="hero-badge" id="resultBadge">GAME COMPLETE</div>
+        <h2 class="result-title gold-text" id="resultRank">ज्ञानी चैलेंजर</h2>
+        <div class="score-summary">
+          <div class="score-stat">
+            <div class="stat-val" id="resScore">0 / 20</div>
+            <div class="stat-lbl">सही जवाब</div>
+          </div>
+          <div class="score-stat">
+            <div class="stat-val" id="resPrize">₹0</div>
+            <div class="stat-lbl">Virtual Rashi</div>
+          </div>
+          <div class="score-stat">
+            <div class="stat-val" id="resAcc">0%</div>
+            <div class="stat-lbl">Accuracy</div>
+          </div>
+        </div>
+
+        <form id="certForm" class="cert-form" autocomplete="off" novalidate>
+          <h3 class="form-heading">अपना Instant Certificate प्राप्त करें 📜</h3>
+          <p class="form-sub">कोई verification नहीं — नाम और ईमेल डालते ही आपका सर्टिफिकेट तुरंत बन जाएगा।</p>
+
+          <!-- Anti-bot honeypot (hidden from humans) -->
+          <input type="text" name="website" id="hpWebsite" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+          <label class="field">
+            <span>पूरा नाम (Certificate Name)</span>
+            <input type="text" id="userName" maxlength="60" placeholder="उदा. राहुल शर्मा" required>
+          </label>
+          <label class="field">
+            <span>ईमेल पता (Email Address)</span>
+            <input type="email" id="userEmail" maxlength="120" placeholder="example@gmail.com" required>
+          </label>
+
+          <p class="form-error" id="formError" role="alert" hidden></p>
+
+          <button type="submit" class="gold-cta" id="certSubmitBtn">
+            <span>Certificate Generate करें →</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: AUTO-GENERATED CERTIFICATE -->
+    <section id="screenCert" class="screen">
+      <div class="cert-wrap">
+        <div class="cert-status" id="certStatusPill">CERTIFICATE READY</div>
+        <canvas id="certCanvas" width="1600" height="1131" aria-label="BBC Quiz Certificate"></canvas>
+        <div class="cert-actions">
+          <button type="button" class="gold-cta" id="downloadCertBtn">⬇ Download Certificate (PNG)</button>
+          <button type="button" class="sec-btn" id="shareBtn">📤 Share Score</button>
+          <button type="button" class="sec-btn" id="reviewBtn">📖 Review Answers</button>
+          <button type="button" class="sec-btn" id="playAgainBtn">🔄 Play Again (New 20)</button>
+        </div>
+        <div class="review-box" id="reviewBox" hidden></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- VERIFY MODAL -->
+  <div class="modal-backdrop" id="verifyModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="verifyTitle">
+      <div class="modal-head">
+        <h3 id="verifyTitle">Verify BBC Certificate ID</h3>
+        <button type="button" class="icon-btn" id="verifyCloseBtn">✕</button>
+      </div>
+      <p class="form-sub">Format: <code>BBC-XXXX-XXXX</code> (privacy-safe masked lookup)</p>
+      <input type="text" id="verifyInput" placeholder="BBC-1234-ABCD" maxlength="14" class="verify-input">
+      <button type="button" class="gold-cta small-cta" id="verifyCheckBtn">Check Certificate</button>
+      <p class="verify-result" id="verifyResult"></p>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <span>© 2026 Babu Banega Crorepati (BBC) • 100% Original Virtual Quiz Game</span>
+    <span>No real cash prizes • Expandable Google Sheet Question Bank</span>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
