@@ -91,9 +91,27 @@
 
     <!-- SCREEN 2: QUIZ GAME -->
     <section id="screenGame" class="screen">
+      <div class="level-strip" id="levelStrip" aria-label="Game levels">
+        <div class="lvl-step active" data-lvl="1" id="lvlStep1">
+          <span class="lvl-dot">1</span>
+          <span class="lvl-txt">शुरुआत <small>Q1–7</small></span>
+        </div>
+        <div class="lvl-line" id="lvlLine1"></div>
+        <div class="lvl-step" data-lvl="2" id="lvlStep2">
+          <span class="lvl-dot">2</span>
+          <span class="lvl-txt">चुनौती <small>Q8–14</small></span>
+        </div>
+        <div class="lvl-line" id="lvlLine2"></div>
+        <div class="lvl-step" data-lvl="3" id="lvlStep3">
+          <span class="lvl-dot">3</span>
+          <span class="lvl-txt">महामंच <small>Q15–20</small></span>
+        </div>
+      </div>
+
       <div class="game-hud">
         <div class="hud-left">
           <span class="hud-pill" id="qCounter">सवाल 1 / 20</span>
+          <span class="hud-pill lvl-badge" id="qLevel">शुरुआत</span>
           <span class="hud-pill diff-easy" id="qDiff">EASY</span>
           <span class="hud-pill cat-pill" id="qCategory">भारत भूगोल</span>
         </div>
@@ -194,6 +212,17 @@
       </div>
     </section>
   </main>
+
+  <!-- LEVEL UP OVERLAY (BBC Stage Transition) -->
+  <div class="level-overlay" id="levelOverlay" hidden>
+    <div class="level-overlay-card" id="levelOverlayCard">
+      <div class="lvl-ov-tag" id="lvlOvTag">LEVEL 2</div>
+      <div class="lvl-ov-title gold-text" id="lvlOvTitle">चुनौती पड़ाव</div>
+      <p class="lvl-ov-msg" id="lvlOvMsg">अब आप चुनौती पड़ाव में प्रवेश कर चुके हैं — हर प्रश्न के साथ कठिनाई बढ़ेगी।</p>
+      <div class="lvl-ov-meta" id="lvlOvMeta">Q8 – Q14 • सुरक्षित पड़ाव: ₹50 लाख</div>
+      <button type="button" class="gold-cta small-cta" id="lvlOvBtn">आगे बढ़ें →</button>
+    </div>
+  </div>
 
   <!-- VERIFY MODAL -->
   <div class="modal-backdrop" id="verifyModal" hidden>

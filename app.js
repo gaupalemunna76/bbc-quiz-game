@@ -21,6 +21,46 @@
 
   const MATH_CATS = new Set(['गणित एवं तर्क', 'तार्किक श्रृंखला', 'रोमन अंक एवं तर्क', 'ज्यामिति एवं तर्क', 'घड़ी एवं तर्क']);
 
+  // Official BBC 3-Stage Levels (matches Engine/scene.html!)
+  const LEVELS = [
+    {
+      num: 1,
+      name: 'शुरुआत',
+      range: 'Q1 – Q7',
+      startIdx: 0,
+      msg: 'आप BBC के पहले पड़ाव "शुरुआत" में हैं — पूरे आत्मविश्वास के साथ खेलिए!',
+      meta: 'Q1–Q7 • ₹1,000 से ₹40,000 (पहला सुरक्षित पड़ाव)',
+      cls: 'theme-lvl-1'
+    },
+    {
+      num: 2,
+      name: 'चुनौती',
+      range: 'Q8 – Q14',
+      startIdx: 7,
+      msg: 'अब आप "चुनौती" पड़ाव में प्रवेश कर चुके हैं — हर प्रश्न के साथ कठिनाई बढ़ेगी।',
+      meta: 'Q8–Q14 • ₹80,000 से ₹50 लाख (दूसरा सुरक्षित पड़ाव)',
+      cls: 'theme-lvl-2'
+    },
+    {
+      num: 3,
+      name: 'महामंच',
+      range: 'Q15 – Q20',
+      startIdx: 14,
+      msg: 'अब आप "महामंच" पड़ाव में आ गए हैं — कृपया पूरी सावधानी और एकाग्रता से खेलिए।',
+      meta: 'Q15–Q20 • ₹75 लाख से ₹7 करोड़ तक (अंतिम चरण)',
+      cls: 'theme-lvl-3'
+    }
+  ];
+
+  function getLevelForIndex(idx) {
+    if (idx >= 14) return LEVELS[2];
+    if (idx >= 7) return LEVELS[1];
+    return LEVELS[0];
+  }
+
+  let levelOverlayPending = false;
+  let lastLevelNum = 0;
+
   // State
   let allQuestions = [];
   let gameQuestions = [];
@@ -80,6 +120,47 @@
   function sfxTick() { beep(920, 0.045, 'square', 0.03, 0); }
   function sfxFanfare() {
     [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => beep(f, 0.35, 'triangle', 0.09, i * 0.1));
+  }
+  function sfxLevelUp(lvlNum) {
+    if (lvlNum === 3) {
+      [220, 277.18, 329.63, 440, 554.37].forEach((f, i) => beep(f, 0.42, 'sawtooth', 0.055, i * 0.11));
+    } else {
+      [392, 493.88, 587.33, 783.99].forEach((f, i) => beep(f, 0.28, 'triangle', 0.08, i * 0.09));
+    }
+  }
+
+  function applyLevelTheme(lvl) {
+    document.body.classList.remove('theme-lvl-1', 'theme-lvl-2', 'theme-lvl-3');
+    document.body.classList.add(lvl.cls);
+    for (let i = 1; i <= 3; i++) {
+      const st = $('lvlStep' + i);
+      if (!st) continue;
+      st.classList.toggle('active', i === lvl.num);
+      st.classList.toggle('done', i < lvl.num);
+    }
+    if ($('lvlLine1')) $('lvlLine1').classList.toggle('done', lvl.num >= 2);
+    if ($('lvlLine2')) $('lvlLine2').classList.toggle('done', lvl.num >= 3);
+    if ($('qLevel')) $('qLevel').textContent = 'L' + lvl.num + ' • ' + lvl.name;
+  }
+
+  function showLevelOverlay(lvl, onContinue) {
+    stopTimer();
+    levelOverlayPending = true;
+    const card = $('levelOverlayCard');
+    card.className = 'level-overlay-card lvl-' + lvl.num;
+    $('lvlOvTag').textContent = 'LEVEL ' + lvl.num + ' OF 3';
+    $('lvlOvTitle').textContent = lvl.name + ' पड़ाव';
+    $('lvlOvMsg').textContent = lvl.msg;
+    $('lvlOvMeta').textContent = lvl.meta;
+    $('lvlOvBtn').textContent = lvl.num === 1 ? 'पहला सवाल देखें →' : 'पड़ाव शुरू करें →';
+    $('levelOverlay').hidden = false;
+    sfxLevelUp(lvl.num);
+
+    $('lvlOvBtn').onclick = () => {
+      $('levelOverlay').hidden = true;
+      levelOverlayPending = false;
+      if (onContinue) onContinue();
+    };
   }
 
   function showScreen(name) {
@@ -215,9 +296,12 @@
     for (let i = 1; i <= GAME_SIZE; i++) {
       const div = document.createElement('div');
       div.className = 'ladder-item';
+      const isMilestone = (i === 7 || i === 14 || i === 20);
+      if (isMilestone) div.classList.add('milestone');
       if (i <= score) div.classList.add('reached');
       if (i === currentIdx + 1) div.classList.add('current');
-      div.textContent = 'Q' + i + ' • ' + PRIZE_LADDER[i];
+      const star = isMilestone ? ' ★' : '';
+      div.textContent = 'Q' + i + ' • ' + PRIZE_LADDER[i] + star;
       list.appendChild(div);
     }
   }
@@ -260,6 +344,9 @@
   function renderQuestion() {
     locked = false;
     const q = gameQuestions[currentIdx];
+    const lvl = getLevelForIndex(currentIdx);
+    applyLevelTheme(lvl);
+
     $('qCounter').textContent = 'सवाल ' + (currentIdx + 1) + ' / ' + GAME_SIZE;
     const diffEl = $('qDiff');
     diffEl.textContent = q.d === 'H' ? 'HARD' : 'EASY';
@@ -279,7 +366,13 @@
     $('feedbackCard').hidden = true;
     $('feedbackCard').className = 'feedback-card';
     renderLadder();
-    startTimer();
+
+    if (lvl.num !== lastLevelNum) {
+      lastLevelNum = lvl.num;
+      showLevelOverlay(lvl, () => startTimer());
+    } else {
+      startTimer();
+    }
   }
 
   function handleAnswer(choice) {
@@ -335,7 +428,10 @@
     $('resPrize').textContent = prize;
     $('resAcc').textContent = Math.round((score / GAME_SIZE) * 100) + '%';
     $('resultRank').textContent = rank;
-    $('resultBadge').textContent = score >= 16 ? '★ OUTSTANDING ★' : 'GAME COMPLETE';
+    document.body.classList.remove('theme-lvl-2', 'theme-lvl-3');
+    document.body.classList.add('theme-lvl-1');
+    const lvlReached = score >= 15 ? 'महामंच' : (score >= 8 ? 'चुनौती' : 'शुरुआत');
+    $('resultBadge').textContent = score >= 16 ? '★ महामंच CHAMPION ★' : ('LEVEL: ' + lvlReached);
     $('formError').hidden = true;
     showScreen('screenResult');
     sfxFanfare();
@@ -351,6 +447,7 @@
     answersLog = [];
     currentIdx = 0;
     score = 0;
+    lastLevelNum = 0;
     timerSec = (mode === 'RAPID') ? (CFG.TIMER_RAPID || 5) : (CFG.TIMER_STD || 20);
     $('ladderDrawer').hidden = true;
     showScreen('screenGame');
@@ -739,6 +836,10 @@
 
     // Keyboard shortcuts (A-D / 1-4 / Enter)
     document.addEventListener('keydown', (e) => {
+      if (levelOverlayPending) {
+        if (e.key === 'Enter' || e.key === ' ') $('lvlOvBtn').click();
+        return;
+      }
       if (!$('screenGame').classList.contains('active')) return;
       const k = e.key.toUpperCase();
       if (!locked) {
