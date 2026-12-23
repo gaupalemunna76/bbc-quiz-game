@@ -2,7 +2,7 @@
 // ZERO secrets here. Only paste your deployed Google Apps Script Web App /exec URL below
 // once deployed from BBC_Quiz_Game_DB -> Extensions -> Apps Script.
 window.BBC_CONFIG = {
-  APPS_SCRIPT_URL: "",
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzhh_6CBBqN3GqIsSO980LtDStq4qzeGCzvlfSEshU2893qi9_E_H3WZysYhqPx7-gX/exec",
   GAME_SIZE: 20,
   EASY_COUNT: 10,
   HARD_COUNT: 10,
