@@ -290,6 +290,42 @@
     return picked.slice(0, GAME_SIZE);
   }
 
+  function updateWonBadge(bump) {
+    const el = $('qWon');
+    if (!el) return;
+    el.textContent = 'जीती राशि: ' + PRIZE_LADDER[score];
+    if (bump) {
+      el.classList.remove('bump');
+      void el.offsetWidth; // trigger reflow for repeat animation
+      el.classList.add('bump');
+    }
+  }
+
+  function renderClimbLadder(prevScore, newScore, isCorrect) {
+    const wrap = $('ladderClimb');
+    const head = $('climbHeadline');
+    const track = $('climbTrack');
+    if (!wrap || !head || !track) return;
+
+    head.textContent = isCorrect
+      ? '📈 राशि बढ़ी: ' + PRIZE_LADDER[prevScore] + '  →  ' + PRIZE_LADDER[newScore] + ' !'
+      : '⏸ जीती हुई राशि स्थिर: ' + PRIZE_LADDER[newScore] + ' (अगला लक्ष्य: ' + PRIZE_LADDER[Math.min(GAME_SIZE, newScore + 1)] + ')';
+
+    track.textContent = '';
+    for (let i = 1; i <= GAME_SIZE; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'climb-step';
+      if (i === 7 || i === 14 || i === 20) cell.classList.add('milestone');
+      if (i < newScore) cell.classList.add('done');
+      else if (i === newScore && newScore > 0) cell.classList.add(isCorrect ? 'latest' : 'done');
+      // Compact label so all 20 fit cleanly in 2 rows of 10 on desktop
+      cell.textContent = PRIZE_LADDER[i].replace(',000', 'k').replace(' लाख', 'L').replace(' करोड़', 'Cr');
+      cell.title = 'Q' + i + ': ' + PRIZE_LADDER[i];
+      track.appendChild(cell);
+    }
+    wrap.hidden = false;
+  }
+
   function renderLadder() {
     const list = $('ladderList');
     list.textContent = '';
@@ -352,7 +388,8 @@
     diffEl.textContent = q.d === 'H' ? 'HARD' : 'EASY';
     diffEl.className = 'hud-pill ' + (q.d === 'H' ? 'diff-hard' : 'diff-easy');
     $('qCategory').textContent = q.c;
-    $('qPrize').textContent = PRIZE_LADDER[currentIdx + 1];
+    $('qPrize').textContent = 'अगला: ' + PRIZE_LADDER[Math.min(GAME_SIZE, score + 1)];
+    updateWonBadge(false);
     $('qText').textContent = q.q;
     $('topProgressFill').style.width = (((currentIdx) / GAME_SIZE) * 100) + '%';
 
@@ -365,6 +402,7 @@
 
     $('feedbackCard').hidden = true;
     $('feedbackCard').className = 'feedback-card';
+    if ($('ladderClimb')) $('ladderClimb').hidden = true;
     renderLadder();
 
     if (lvl.num !== lastLevelNum) {
@@ -381,6 +419,7 @@
     stopTimer();
 
     const q = gameQuestions[currentIdx];
+    const prevScore = score;
     const isCorrect = (choice === q.a);
     if (isCorrect) {
       score++;
@@ -388,6 +427,8 @@
     } else {
       sfxWrong();
     }
+    updateWonBadge(isCorrect);
+    $('qPrize').textContent = 'अगला: ' + PRIZE_LADDER[Math.min(GAME_SIZE, score + 1)];
 
     answersLog.push({ id: q.id, q: q.q, o: q.o, choice: choice, correct: q.a, explain: q.e, isCorrect: isCorrect });
 
@@ -405,6 +446,7 @@
     $('feedbackTitle').textContent = choice === ''
       ? 'समय समाप्त! सही उत्तर: ' + q.a
       : (isCorrect ? 'सही उत्तर! बहुत बढ़िया!' : 'गलत उत्तर! सही जवाब: ' + q.a);
+    renderClimbLadder(prevScore, score, isCorrect);
     $('feedbackExplain').textContent = q.e;
     $('nextBtn').textContent = (currentIdx + 1 >= GAME_SIZE) ? 'परिणाम देखें & Certificate →' : 'अगला सवाल →';
     $('topProgressFill').style.width = (((currentIdx + 1) / GAME_SIZE) * 100) + '%';
